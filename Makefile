@@ -125,6 +125,8 @@ run: native
 
 # ---- headless CA core regression test (no GL): per-generation CRC32s of
 # the CA buffer must match selftest.expected, recorded from this engine.
+# CRs are ignored: Windows builds print CRLF, and a Windows checkout
+# (core.autocrlf) may give selftest.expected CRLF too.
 # After an intentional change to ima_core.c, regenerate with
 #   make selftest SELFTEST_UPDATE=1 ----
 SELFTEST_RUN = $(BIN_DIR)/ima_selftest 12345 40 768 512; \
@@ -132,10 +134,10 @@ SELFTEST_RUN = $(BIN_DIR)/ima_selftest 12345 40 768 512; \
 selftest: | $(BIN_DIR)
 	$(CC) -O2 $(WARN) ima_core.c ima_selftest.c -o $(BIN_DIR)/ima_selftest
 ifdef SELFTEST_UPDATE
-	{ $(SELFTEST_RUN); } > selftest.expected
+	{ $(SELFTEST_RUN); } | tr -d '\r' > selftest.expected
 	@echo "selftest: recorded selftest.expected"
 else
-	{ $(SELFTEST_RUN); } | diff -u selftest.expected - \
+	{ $(SELFTEST_RUN); } | diff -u --strip-trailing-cr selftest.expected - \
 		&& echo "selftest: PASS (82 generations match selftest.expected)"
 endif
 
