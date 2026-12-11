@@ -33,10 +33,12 @@ else ifneq ($(findstring MINGW64_NT,$(OS)),)
 	OS = win
 	DYL_EXT = dll
 	CONSOLE_FLAGS = -mconsole
+	WIN_DEFS = -DGLUT_DISABLE_ATEXIT_HACK
 else ifneq ($(findstring MSYS_NT,$(OS)),)
 	OS = win
 	DYL_EXT = dll
 	CONSOLE_FLAGS = -mconsole
+	WIN_DEFS = -DGLUT_DISABLE_ATEXIT_HACK
 endif
 
 BIN_DIR = ./bin-$(OS)-$(HW)
@@ -85,7 +87,9 @@ endif
 # gl4es include must precede SDL/system includes.
 # -DFREEGLUT_SDL2_GL4ES routes <GL/freeglut.h> to gl4es' GL headers.
 # -DFREEGLUT_STATIC: we link freeglut's static lib.
-INCS = -I$(GL4ES_INC) -I$(FREEGLUT_INC) $(SDL_INC) -DFREEGLUT_SDL2_GL4ES -DFREEGLUT_STATIC
+# Windows: -DGLUT_DISABLE_ATEXIT_HACK, since the __glut*WithExit wrappers
+# live in freeglut's mswin backend, not the SDL2 one.
+INCS = -I$(GL4ES_INC) -I$(FREEGLUT_INC) $(SDL_INC) -DFREEGLUT_SDL2_GL4ES -DFREEGLUT_STATIC $(WIN_DEFS)
 
 CC   = cc
 EMCC = emcc -s WASM=1
