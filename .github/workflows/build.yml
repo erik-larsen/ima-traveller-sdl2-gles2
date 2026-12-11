@@ -57,6 +57,8 @@ jobs:
 
       # Linux/Windows: build static gl4es + freeglut (as gl4es/build-all.sh
       # and freeglut/build-all.sh do) and point the Makefile at them.
+      # GLUT_DISABLE_ATEXIT_HACK (Windows-only macro; the Makefile sets it
+      # for the app too): the __glut*WithExit wrappers are mswin-backend only.
       - name: Build gl4es + freeglut from source (Linux, Windows)
         if: matrix.os != 'macos-latest'
         run: |
@@ -77,6 +79,7 @@ jobs:
             -DFREEGLUT_SDL2_GL4ES=ON -DFREEGLUT_BUILD_SHARED_LIBS=OFF \
             -DFREEGLUT_BUILD_STATIC_LIBS=ON -DFREEGLUT_REPLACE_GLUT=ON \
             -DFREEGLUT_BUILD_DEMOS=OFF \
+            -DCMAKE_C_FLAGS=-DGLUT_DISABLE_ATEXIT_HACK \
             -DGL4ES_LIBRARY="$GL4ES_A" \
             -DGL4ES_INCLUDE_DIR="$PWD/ext/gl4es/include"
           cmake --build ext/freeglut/build
