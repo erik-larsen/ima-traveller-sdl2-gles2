@@ -71,15 +71,17 @@ jobs:
           cmake -S ext/gl4es -B ext/gl4es/build -G Ninja -DCMAKE_BUILD_TYPE=Release \
             -DNOX11=ON -DNOEGL=ON -DDEFAULT_ES=2 -DSTATICLIB=ON
           cmake --build ext/gl4es/build
+          # libGL.a, or libOPENGL32.a on Windows
+          GL4ES_A=$(ls "$PWD"/ext/gl4es/lib/lib*.a | head -n 1)
           cmake -S ext/freeglut -B ext/freeglut/build -G Ninja -DCMAKE_BUILD_TYPE=Release \
             -DFREEGLUT_SDL2_GL4ES=ON -DFREEGLUT_BUILD_SHARED_LIBS=OFF \
             -DFREEGLUT_BUILD_STATIC_LIBS=ON -DFREEGLUT_REPLACE_GLUT=ON \
             -DFREEGLUT_BUILD_DEMOS=OFF \
-            -DGL4ES_LIBRARY="$PWD/ext/gl4es/lib/libGL.a" \
+            -DGL4ES_LIBRARY="$GL4ES_A" \
             -DGL4ES_INCLUDE_DIR="$PWD/ext/gl4es/include"
           cmake --build ext/freeglut/build
           {
-            echo "GL4ES_LIB=$PWD/ext/gl4es/lib/libGL.a"
+            echo "GL4ES_LIB=$GL4ES_A"
             echo "FREEGLUT_LIB=$PWD/ext/freeglut/build/lib/libglut.a"
           } >> "$GITHUB_ENV"
 
